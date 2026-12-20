@@ -15,17 +15,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PortalController = exports.EmployeeAuthController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
+const session_cookie_1 = require("../platform/session-cookie");
 const employee_portal_dto_1 = require("./employee-portal.dto");
 const employee_auth_service_1 = require("./employee-auth.service");
 const employee_session_guard_1 = require("./employee-session.guard");
 const eva_service_1 = require("./eva.service");
 const portal_service_1 = require("./portal.service");
-const cookieOptions = () => ({
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-});
 let EmployeeAuthController = class EmployeeAuthController {
     auth;
     constructor(auth) {
@@ -47,7 +42,7 @@ let EmployeeAuthController = class EmployeeAuthController {
         return this.respond(response, await this.auth.devLogin(body.email, body.name));
     }
     respond(response, result) {
-        response.cookie(employee_auth_service_1.EMPLOYEE_SESSION_COOKIE, result.sessionToken, { ...cookieOptions(), maxAge: employee_auth_service_1.EMPLOYEE_SESSION_TTL_MS });
+        response.cookie(employee_auth_service_1.EMPLOYEE_SESSION_COOKIE, result.sessionToken, { ...(0, session_cookie_1.sessionCookieOptions)(), maxAge: employee_auth_service_1.EMPLOYEE_SESSION_TTL_MS });
         return { csrfToken: result.csrfToken, displayName: result.displayName, email: result.email };
     }
     me(request) {
@@ -57,7 +52,7 @@ let EmployeeAuthController = class EmployeeAuthController {
     async logout(request, response) {
         const employee = request.employee;
         await this.auth.revokeSession(employee.sessionId, employee.userId);
-        response.clearCookie(employee_auth_service_1.EMPLOYEE_SESSION_COOKIE, cookieOptions());
+        response.clearCookie(employee_auth_service_1.EMPLOYEE_SESSION_COOKIE, (0, session_cookie_1.sessionCookieOptions)());
     }
 };
 exports.EmployeeAuthController = EmployeeAuthController;

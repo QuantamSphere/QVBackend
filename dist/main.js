@@ -22,7 +22,7 @@ async function bootstrap() {
     }));
     app.useGlobalFilters(new api_exception_filter_1.ApiExceptionFilter());
     const swaggerConfig = new swagger_1.DocumentBuilder()
-        .setTitle('QuantamSphere HR API')
+        .setTitle('QuantamSphereHRportal HR API')
         .setDescription('Versioned HR API. Employee operations require server-verified sessions.')
         .setVersion('1.0.0')
         .build();

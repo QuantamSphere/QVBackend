@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminAuthController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
+const session_cookie_1 = require("../platform/session-cookie");
 const admin_auth_dto_1 = require("./admin-auth.dto");
 const admin_auth_service_1 = require("./admin-auth.service");
 const admin_session_guard_1 = require("./admin-session.guard");
@@ -26,10 +27,7 @@ let AdminAuthController = class AdminAuthController {
     async login(payload, response) {
         const result = await this.adminAuth.login(payload.email, payload.password);
         response.cookie(admin_auth_service_1.ADMIN_SESSION_COOKIE, result.sessionToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/',
+            ...(0, session_cookie_1.sessionCookieOptions)(),
             maxAge: admin_auth_service_1.ADMIN_SESSION_TTL_MS,
         });
         return {
@@ -55,12 +53,7 @@ let AdminAuthController = class AdminAuthController {
     async logout(request, response) {
         const session = request.adminSession;
         await this.adminAuth.revokeSession(session.sessionId, session.user.id);
-        response.clearCookie(admin_auth_service_1.ADMIN_SESSION_COOKIE, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/',
-        });
+        response.clearCookie(admin_auth_service_1.ADMIN_SESSION_COOKIE, (0, session_cookie_1.sessionCookieOptions)());
     }
 };
 exports.AdminAuthController = AdminAuthController;

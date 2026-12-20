@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DEPARTMENT_OPTIONS = exports.COMPANY_POLICY_TEXT = exports.LEAVE_POLICIES = exports.COMPANY_HOLIDAYS = exports.COMPANY_NAME = void 0;
-exports.COMPANY_NAME = 'QuantamSphere';
+exports.COMPANY_NAME = 'QuantamSphereHRportal';
 // Demo calendar for the simulated year; dates are applied to SIMULATION_YEAR.
 exports.COMPANY_HOLIDAYS = [
     { month: 1, day: 1, name: "New Year's Day" },
@@ -47,7 +47,7 @@ exports.COMPANY_POLICY_TEXT = [
     {
         key: 'policy-support',
         title: 'HR support contacts',
-        content: `For HR queries email hr@quantamsphere.example. Payroll queries go to payroll@quantamsphere.example. ${exports.COMPANY_NAME} HR support hours are 10 AM to 5 PM on working days.`,
+        content: `For HR queries email hr@QuantamSpherehrportal.example. Payroll queries go to payroll@QuantamSpherehrportal.example. ${exports.COMPANY_NAME} HR support hours are 10 AM to 5 PM on working days.`,
     },
 ];
 exports.DEPARTMENT_OPTIONS = [
