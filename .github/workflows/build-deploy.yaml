@@ -1,5 +1,7 @@
 name: Build and Deploy
 
+permissions:
+  contents: read
 
 on:
   push:
@@ -26,6 +28,50 @@ jobs:
         with:
           context: .
           push: true
-          tags: manojkrishnappa/qvbackend:latest
+          tags: |
+            manojkrishnappa/qvbackend:latest
+            manojkrishnappa/qvbackend:sha-${{ github.sha }}
+
+  updating-gitops:
+    runs-on: ubuntu-latest
+    needs: docker
+    steps:
+      - name: Checkout QVGitops repository
+        uses: actions/checkout@v4
+        with:
+          repository: QuantamSphere/QVGitops
+          ref: main
+          path: gitops
+          token: ${{ secrets.GITOPS_TOKEN }}
+
+      - name: Update backend image tag
+        working-directory: gitops
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+          MANIFEST: apps/backend/kustomization.yaml
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          sed -i "s/^    newTag: .*/    newTag: ${IMAGE_TAG}/" "$MANIFEST"
+          grep -q "^    newTag: ${IMAGE_TAG}$" "$MANIFEST"
+          git add "$MANIFEST"
+          if git diff --cached --quiet; then
+            echo "GitOps manifest already references ${IMAGE_TAG}"
+            exit 0
+          fi
+          git commit -m "chore(deploy): update backend image to ${IMAGE_TAG}"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "Could not rebase GitOps update on the latest main branch" >&2
+              exit 1
+            fi
+          done
+          echo "Could not push GitOps update after 3 attempts" >&2
+          exit 1
 
 
